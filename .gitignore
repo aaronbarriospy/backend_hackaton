@@ -1,0 +1,14 @@
+# Ignorar carpetas y archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Ignorar el entorno virtual (venv)
+venv/
+
+# Ignorar la base de datos local SQLite
+*.db
+*.sqlite3
+
+# Ignorar archivos temporales del sistema operativo/editor
+.DS_Store
+.vscode/
