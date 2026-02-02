@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba Backend Login/Registro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h2 { margin-top: 40px; }
+        input { display: block; margin: 10px 0; padding: 5px; width: 250px; }
+        button { padding: 5px 10px; margin-top: 5px; }
+        #mensaje_registro, #mensaje_login { color: green; font-weight: bold; }
+        #error_registro, #error_login { color: red; font-weight: bold; }
+        #lista_usuarios { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>Prueba Backend Login/Registro</h1>
+
+    <!-- FORMULARIO DE REGISTRO -->
+    <h2>Registro de Usuario</h2>
+    <input type="text" id="reg_nombre_usuario" placeholder="Nombre de usuario">
+    <input type="email" id="reg_correo" placeholder="Correo">
+    <input type="password" id="reg_contrasena" placeholder="Contraseña">
+    <button onclick="registrarUsuario()">Registrarse</button>
+    <div id="mensaje_registro"></div>
+    <div id="error_registro"></div>
+
+    <!-- FORMULARIO DE LOGIN -->
+    <h2>Inicio de Sesión</h2>
+    <input type="email" id="login_correo" placeholder="Correo">
+    <input type="password" id="login_contrasena" placeholder="Contraseña">
+    <button onclick="loginUsuario()">Iniciar Sesión</button>
+    <div id="mensaje_login"></div>
+    <div id="error_login"></div>
+
+    <!-- LISTADO DE USUARIOS (OPCIONAL PARA PRUEBAS) -->
+    <div id="lista_usuarios"></div>
+
+<script>
+const API_BASE = "http://127.0.0.1:5000"; // URL de tu backend
+
+// -----------------------
+// FUNCIONES DEL FRONTEND
+// -----------------------
+
+// Registrar usuario
+function registrarUsuario() {
+    const nombre_usuario = document.getElementById("reg_nombre_usuario").value.trim();
+    const correo = document.getElementById("reg_correo").value.trim();
+    const contrasena = document.getElementById("reg_contrasena").value.trim();
+
+    fetch(`${API_BASE}/registro`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre_usuario, correo, contrasena })
+    })
+    .then(res => res.json().then(data => ({status: res.status, body: data})))
+    .then(resp => {
+        if(resp.status === 201) {
+            document.getElementById("mensaje_registro").textContent = resp.body.mensaje;
+            document.getElementById("error_registro").textContent = "";
+            document.getElementById("reg_nombre_usuario").value = "";
+            document.getElementById("reg_correo").value = "";
+            document.getElementById("reg_contrasena").value = "";
+            mostrarUsuarios(); // actualizar lista de usuarios en pantalla
+        } else {
+            document.getElementById("error_registro").textContent = resp.body.error;
+            document.getElementById("mensaje_registro").textContent = "";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("error_registro").textContent = "Error al conectar con el backend";
+    });
+}
+
+// Iniciar sesión
+function loginUsuario() {
+    const correo = document.getElementById("login_correo").value.trim();
+    const contrasena = document.getElementById("login_contrasena").value.trim();
+
+    fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ correo, contrasena })
+    })
+    .then(res => res.json().then(data => ({status: res.status, body: data})))
+    .then(resp => {
+        if(resp.status === 200) {
+            document.getElementById("mensaje_login").textContent = resp.body.mensaje;
+            document.getElementById("error_login").textContent = "";
+            document.getElementById("login_correo").value = "";
+            document.getElementById("login_contrasena").value = "";
+            console.log("Usuario logueado:", resp.body.usuario);
+        } else {
+            document.getElementById("error_login").textContent = resp.body.error;
+            document.getElementById("mensaje_login").textContent = "";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("error_login").textContent = "Error al conectar con el backend";
+    });
+}
+
+// Función opcional para mostrar todos los usuarios guardados (solo para pruebas)
+function mostrarUsuarios() {
+    fetch(`${API_BASE}/usuarios`, { method: "GET" })
+    .then(res => res.json())
+    .then(data => {
+        const listaDiv = document.getElementById("lista_usuarios");
+        listaDiv.innerHTML = "<h2>Usuarios registrados:</h2>";
+        data.forEach(u => {
+            listaDiv.innerHTML += `<p>ID: ${u.id} - ${u.nombre_usuario} - ${u.correo}</p>`;
+        });
+    })
+    .catch(err => console.error(err));
+}
+
+// Llamar a mostrar usuarios al cargar la página
+// mostrarUsuarios(); // descomentar si agregás la ruta /usuarios
+</script>
+
+</body>
+</html>
